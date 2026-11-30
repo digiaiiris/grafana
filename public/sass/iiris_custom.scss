@@ -16,23 +16,39 @@ $login-box-background-color: #e5e5e5;
 $table-line-color: #cccccc;
 
 // Hide unnecessary parts of Grafana top bar
-// Full screen hides the whole top bar. Hiding the top bar only hides its first row
-// (menu, breadcrumb, search, profile) and keeps the dashboard actions row (time range, refresh).
+// On dashboards the first row (menu, breadcrumb, search, profile) is always hidden and only the
+// dashboard actions row (time range, refresh) is kept. Full screen and the "Hide Grafana top bar"
+// dashboard setting hide the whole top bar.
+body.page-dashboard .main-view > header > div:first-child,
 body.iiris-full-screen .iiris-custom-toolbar,
 body.iiris-hide-grafana-top-bar .iiris-custom-toolbar,
 body.iiris-full-screen .main-view > header,
-body.iiris-hide-grafana-top-bar .main-view > header > div:first-child {
+body.iiris-hide-grafana-top-bar .main-view > header {
   display: none;
 }
 
 // The top bar is fixed, so also shrink the space reserved for it above the page content
 // (one row is 40px, TOP_BAR_LEVEL_HEIGHT in AppChrome/types.ts)
-body.iiris-full-screen .main-view > header + div {
+body.page-dashboard .main-view > header + div {
+  padding-top: 40px;
+}
+
+body.iiris-full-screen .main-view > header + div,
+body.iiris-hide-grafana-top-bar .main-view > header + div {
   padding-top: 0;
 }
 
-body.iiris-hide-grafana-top-bar .main-view > header + div {
-  padding-top: 40px;
+// The docked mega menu (wide screens) can't be closed when the first row is hidden, so hide it too
+body.page-dashboard .main-view > [data-testid='data-testid navigation mega-menu'] {
+  display: none;
+}
+
+body.page-dashboard .main-view > header {
+  left: 0;
+}
+
+body.page-dashboard .main-view #pageContent {
+  padding-left: 0;
 }
 
 .grafana-app .sidemenu {

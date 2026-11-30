@@ -108,7 +108,7 @@ export function getPanelMenu(
 
   const menu: PanelMenuItem[] = [];
   // Iiris: light theme users don't get panel navigation actions (View, Share, Explore)
-  const isLightTheme = contextSrv.user.theme === 'light';
+  const isLightTheme = config.theme2.isLight;
 
   if (!panel.isEditing && !isLightTheme) {
     menu.push({

@@ -1,6 +1,6 @@
 import { Store } from 'redux';
 
-import { PanelMenuItem, PluginExtensionLink, PluginExtensionTypes } from '@grafana/data';
+import { createTheme, PanelMenuItem, PluginExtensionLink, PluginExtensionTypes } from '@grafana/data';
 import { AngularComponent, usePluginLinks } from '@grafana/runtime';
 import config from 'app/core/config';
 import { contextSrv } from 'app/core/services/context_srv';
@@ -305,12 +305,14 @@ describe('getPanelMenu()', () => {
   });
 
   describe('when user has light theme', () => {
+    const originalTheme = config.theme2;
+
     beforeEach(() => {
-      contextSrv.user.theme = 'light';
+      config.theme2 = createTheme({ colors: { mode: 'light' } });
     });
 
     afterEach(() => {
-      contextSrv.user.theme = 'dark';
+      config.theme2 = originalTheme;
     });
 
     it('should not contain View, Share or Explore', () => {
