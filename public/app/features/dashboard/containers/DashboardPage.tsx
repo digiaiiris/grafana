@@ -196,7 +196,8 @@ export class UnthemedDashboardPage extends PureComponent<Props, State> {
 
   componentDidUpdate(prevProps: Props, prevState: State) {
     function notifyContainerWindow(messageObj: any, queryObj: any) {
-      let orgId = '';
+      // Grafana 11 can drop orgId from the URL on redirects; the frontend parses '' as NaN
+      let orgId = String(contextSrv.user.orgId);
       if (queryObj.orgId) {
         orgId = queryObj.orgId;
         delete queryObj.orgId;
