@@ -3,7 +3,6 @@ import { Store } from 'redux';
 import { createTheme, PanelMenuItem, PluginExtensionLink, PluginExtensionTypes } from '@grafana/data';
 import { AngularComponent, usePluginLinks } from '@grafana/runtime';
 import config from 'app/core/config';
-import { contextSrv } from 'app/core/services/context_srv';
 import { grantUserPermissions } from 'app/features/alerting/unified/mocks';
 import * as actions from 'app/features/explore/state/main';
 import { setStore } from 'app/store/store';
