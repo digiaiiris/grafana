@@ -14,6 +14,7 @@ import { GrafanaContext, GrafanaContextType } from 'app/core/context/GrafanaCont
 import { createErrorNotification } from 'app/core/copy/appNotification';
 import { contextSrv } from 'app/core/core';
 import { getKioskMode } from 'app/core/navigation/kiosk';
+import { sendRelaytargetMessage } from 'app/core/navigation/patch/iirisRelaytarget'; // IIRIS-LEGACY-RELAYTARGET
 import { GrafanaRouteComponentProps } from 'app/core/navigation/types';
 import { ID_PREFIX } from 'app/core/reducers/navBarTree';
 import { getNavModel } from 'app/core/selectors/navModel';
@@ -281,30 +282,8 @@ export class UnthemedDashboardPage extends PureComponent<Props, State> {
       window.location.href = url;
     }
 
-    // Adding a mechanism for telling parent frame to navigate to new url
-    // Listen for location changes: If route has relaytarget-parameter then
-    // tell parent window to navigate to given target
-    // e.g. setting following url-link in some Grafana dashboard: ?relaytarget=logs
-    // relayparams-parameter sets the path and possible query-params which are given to iFrame under parent
-    // e.g. relaytarget=logs&relayparams=search%3Foption%3Dtest
-    if (this.props.queryParams && this.props.queryParams.relaytarget) {
-      const messageObj: any = {
-        relaytarget: this.props.queryParams.relaytarget,
-        relayparams: this.props.queryParams.relayparams,
-      };
-      // Add possible url params as their own keys to messageObj
-      if (messageObj.relayparams && messageObj.relayparams.indexOf('?') > -1) {
-        const queryString = messageObj.relayparams.split('?')[1];
-        const queryObj: any = {};
-        queryString.split('&').map((item: any) => (queryObj[item.split('=')[0]] = item.split('=')[1]));
-        Object.keys(queryObj).map((param: any) => {
-          messageObj[param] = queryObj[param];
-        });
-        messageObj.relayparams = messageObj.relayparams.split('?')[0];
-      }
-      // Send messageObj to parent window
-      window.top?.postMessage(messageObj, '*');
-    }
+    // IIRIS-LEGACY-RELAYTARGET: full page loads of the dashboard with ?relaytarget= (eg. status panels); remove with iirisRelaytarget.ts
+    sendRelaytargetMessage(this.props.queryParams);
 
     const { dashboard, params, templateVarsChangedInUrl } = this.props;
     const routeReloadCounter = (this.props.location.state as any)?.routeReloadCounter;
