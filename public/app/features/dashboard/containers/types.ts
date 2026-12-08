@@ -20,6 +20,7 @@ export type DashboardPageRouteSearchParams = {
   kiosk?: string | true;
   scenes?: boolean;
   shareView?: string;
+  // IIRIS-LEGACY-RELAYTARGET
   relaytarget?: string;
   relayparams?: string;
 };

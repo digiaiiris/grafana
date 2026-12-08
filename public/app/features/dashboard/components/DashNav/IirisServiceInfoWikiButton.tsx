@@ -1,4 +1,5 @@
 // Components
+import { locationUtil } from '@grafana/data';
 import { ToolbarButton } from '@grafana/ui';
 
 // Types
@@ -13,17 +14,16 @@ export default function IirisServiceInfoWikiButton(props: Props) {
   // Callback for clicking wiki icon
   const onOpenWikiPage = () => {
     const { dashboard } = props;
+    if (!dashboard.serviceInfoWikiUrl) {
+      return;
+    }
     if (dashboard.serviceInfoWikiUrlIsExternal) {
       // Navigate directly to given URL
       window.open(dashboard.serviceInfoWikiUrl, '_blank');
     } else {
-      // Tell parent window to navigate to given URL
-      const messageObj = {
-        relaytarget: 'wiki',
-        relayparams: dashboard.serviceInfoWikiUrl,
-      };
-      // eslint-disable-next-line
-      window.top?.postMessage(messageObj, '*');
+      // Open the URL inside Iiris: relative Iiris paths (eg. "/logs/...", "/messages/<uid>/...") are
+      // detected by Iiris frontend as drill-downs, Grafana paths (eg. "/d/<uid>") open the dashboard
+      window.location.href = locationUtil.assureBaseUrl(dashboard.serviceInfoWikiUrl);
     }
   };
 

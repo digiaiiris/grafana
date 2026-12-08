@@ -258,7 +258,10 @@ export function GeneralSettingsUnconnected({
           <Field label="Dashboard Logo">
             <Input id="dashboardLogo-input" name="dashboardLogo" onBlur={onBlur} defaultValue={dashboard.dashboardLogo} />
           </Field>
-          <Field label="Service Info Wiki URL">
+          <Field
+            label="Service Info Wiki URL"
+            description="Relative Iiris paths such as /logs/..., /messages/<id>/... or /analytics open inside Iiris"
+          >
             <Input
               id="serviceInfoWikiUrl-input"
               name="serviceInfoWikiUrl"

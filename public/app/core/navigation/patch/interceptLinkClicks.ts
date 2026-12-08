@@ -2,6 +2,8 @@ import { locationUtil, urlUtil } from '@grafana/data';
 import { locationService, navigationLogger } from '@grafana/runtime';
 import { config } from 'app/core/config';
 
+import { handleIirisRelaytargetLink } from './iirisRelaytarget'; // IIRIS-LEGACY-RELAYTARGET
+
 export function interceptLinkClicks(e: MouseEvent) {
   const anchor = e.target instanceof Element && getParentAnchor(e.target);
 
@@ -19,6 +21,11 @@ export function interceptLinkClicks(e: MouseEvent) {
       const orgIdChange = params.orgId && Number(params.orgId) !== config.bootData.user.orgId;
       navigationLogger('utils', false, 'intercepting link click', e);
       e.preventDefault();
+
+      // IIRIS-LEGACY-RELAYTARGET: remove with iirisRelaytarget.ts
+      if (handleIirisRelaytargetLink(href)) {
+        return;
+      }
 
       href = locationUtil.stripBaseFromUrl(href);
 
