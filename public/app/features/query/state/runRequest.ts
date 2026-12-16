@@ -9,6 +9,7 @@ import {
   AppEvents,
   CoreApp,
   DataQueryError,
+  DataQueryErrorType,
   DataQueryRequest,
   DataQueryResponse,
   DataQueryResponseData,
@@ -166,12 +167,16 @@ export function runRequest(
     }),
     // handle errors
     catchError((err) => {
-      if (err && err.data && err.data.message) {
-        appEvents.emit(AppEvents.alertError, [err.data.message]);
-      } else if (err && err.status) {
-        appEvents.emit(AppEvents.alertError, [err.status]);
-      } else {
-        appEvents.emit(AppEvents.alertError, [JSON.stringify(err)]);
+      // Aborted requests (status -1, e.g. superseded by a refresh or navigation) are expected; log only.
+      const isCancelled = err?.cancelled === true || err?.type === DataQueryErrorType.Cancelled;
+      if (!isCancelled) {
+        if (err && err.data && err.data.message) {
+          appEvents.emit(AppEvents.alertError, [err.data.message]);
+        } else if (err && err.status) {
+          appEvents.emit(AppEvents.alertError, [err.status]);
+        } else {
+          appEvents.emit(AppEvents.alertError, [JSON.stringify(err)]);
+        }
       }
       console.error('runRequest.catchError', err);
       queryLogger.logError(err);

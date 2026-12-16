@@ -1,8 +1,10 @@
 import { Observable, Subscriber, Subscription } from 'rxjs';
 
 import {
+  AppEvents,
   CoreApp,
   DataFrame,
+  DataQueryErrorType,
   DataQueryRequest,
   DataQueryResponse,
   DataSourceApi,
@@ -14,6 +16,7 @@ import {
 import { setEchoSrv } from '@grafana/runtime';
 import { ExpressionDatasourceRef } from '@grafana/runtime/src/utils/DataSourceWithBackend';
 import { DataQuery } from '@grafana/schema';
+import appEvents from 'app/core/app_events';
 
 import { deepFreeze } from '../../../../test/core/redux/reducerTester';
 import { Echo } from '../../../core/services/echo/Echo';
@@ -324,6 +327,46 @@ describe('runRequest', () => {
     it('should emit 1 error result', () => {
       expect(ctx.results[0].error?.message).toBe('Ohh no');
       expect(ctx.results[0].state).toBe(LoadingState.Error);
+    });
+  });
+
+  describe('error alerts', () => {
+    let emitSpy: jest.SpyInstance;
+    beforeEach(() => {
+      emitSpy = jest.spyOn(appEvents, 'emit').mockImplementation(() => {});
+    });
+    afterEach(() => {
+      emitSpy.mockRestore();
+    });
+
+    runRequestScenarioThatThrows('on cancelled request', (ctx) => {
+      ctx.setup(() => {
+        ctx.error = {
+          type: DataQueryErrorType.Cancelled,
+          cancelled: true,
+          data: null,
+          status: -1,
+          statusText: 'Request was aborted',
+        } as unknown as Error;
+        ctx.start();
+      });
+
+      it('should not show an error alert but still log it', () => {
+        expect(ctx.results[0].state).toBe(LoadingState.Error);
+        expect(emitSpy).not.toHaveBeenCalledWith(AppEvents.alertError, expect.anything());
+        expect(console.error).toHaveBeenCalledWith('runRequest.catchError', expect.objectContaining({ status: -1 }));
+      });
+    });
+
+    runRequestScenarioThatThrows('on failed request', (ctx) => {
+      ctx.setup(() => {
+        ctx.error = { status: 500, data: { message: 'Boom' } } as unknown as Error;
+        ctx.start();
+      });
+
+      it('should show an error alert', () => {
+        expect(emitSpy).toHaveBeenCalledWith(AppEvents.alertError, ['Boom']);
+      });
     });
   });
 
