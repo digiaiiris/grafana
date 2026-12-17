@@ -2,11 +2,13 @@ import { isNumber } from 'lodash';
 import { PureComponent } from 'react';
 
 import {
+  createDataFrame,
   DisplayValueAlignmentFactors,
   FieldDisplay,
   FieldType,
   getDisplayValueAlignmentFactors,
   getFieldDisplayValues,
+  getLinksSupplier,
   NumericRange,
   PanelProps,
 } from '@grafana/data';
@@ -106,7 +108,7 @@ export class StatPanel extends PureComponent<PanelProps<Options>> {
       }
     }
 
-    return getFieldDisplayValues({
+    const values = getFieldDisplayValues({
       fieldConfig,
       reduceOptions: options.reduceOptions,
       replaceVariables,
@@ -116,7 +118,37 @@ export class StatPanel extends PureComponent<PanelProps<Options>> {
       percentChange: options.showPercentChange,
       timeZone,
     });
+
+    return this.addLinksToNoValueDisplay(values);
   };
+
+  /**
+   * When there is no data, getFieldDisplayValues returns a single placeholder value (e.g. "N/A")
+   * without links. Attach the panel's default data links so the stat stays clickable.
+   */
+  addLinksToNoValueDisplay(values: FieldDisplay[]): FieldDisplay[] {
+    const { fieldConfig, replaceVariables, timeZone } = this.props;
+    const links = fieldConfig.defaults.links;
+    const [value] = values;
+
+    const isNoValueDisplay = values.length === 1 && !value.view && value.colIndex === undefined;
+    if (!isNoValueDisplay || value.hasLinks || !links?.length) {
+      return values;
+    }
+
+    const frame = createDataFrame({
+      fields: [{ name: value.name, type: FieldType.other, config: fieldConfig.defaults, values: [] }],
+    });
+    const linksSupplier = getLinksSupplier(frame, frame.fields[0], {}, replaceVariables, timeZone);
+
+    return [
+      {
+        ...value,
+        hasLinks: true,
+        getLinks: () => linksSupplier({ calculatedValue: value.display }),
+      },
+    ];
+  }
 
   render() {
     const { height, options, width, data, renderCounter } = this.props;
