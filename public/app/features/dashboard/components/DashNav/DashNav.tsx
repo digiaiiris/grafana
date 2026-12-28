@@ -367,6 +367,13 @@ export const DashNav = memo<Props>((props) => {
     <AppChromeUpdate
       actions={
         <>
+          {props.dashboard.dashboardLogo && (
+            <img
+              className={dashboardLogoStyle}
+              src={props.dashboard.dashboardLogo}
+              alt={t('dashboard.toolbar.dashboard-logo', 'Dashboard logo')}
+            />
+          )}
           {renderLeftActions()}
           <NavToolbarSeparator leftActionsSeparator />
           <ToolbarButtonRow alignment="right">{renderRightActions()}</ToolbarButtonRow>
@@ -379,6 +386,12 @@ export const DashNav = memo<Props>((props) => {
 DashNav.displayName = 'DashNav';
 
 export default connector(DashNav);
+
+const dashboardLogoStyle = css({
+  height: 32,
+  maxWidth: 'min(200px, 30vw)',
+  objectFit: 'contain',
+});
 
 const modalStyles = css({
   width: 'max-content',
